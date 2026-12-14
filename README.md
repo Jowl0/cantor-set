@@ -1,35 +1,37 @@
 # Cantor Set
 
-Calcula el Conjunto de Cantor en Rust y lo explora en Python, con zoom y las coordenadas de cada intervalo.
+**English** | [Español](README.es.md)
 
-*Computes the Cantor set in Rust and explores it in Python, with zoom, interval coordinates, and a measured comparison against pure Python.*
+Computes the Cantor set in Rust and explores it in Python, with zoom and the coordinates of every interval.
 
-![Las primeras iteraciones del Conjunto de Cantor](imagenes/cantor.png)
+![The first iterations of the Cantor set](imagenes/cantor.png)
 
-Se parte del intervalo [0, 1] y en cada paso se quita el tercio central de cada pieza. Tras *n* pasos quedan 2ⁿ intervalos que miden en total (2/3)ⁿ: cada vez son más, pero su longitud tiende a cero.
+Each row is one step; the number is how many intervals it has.
 
-## Para qué sirve Rust aquí
+Start with the interval [0, 1] and, at each step, remove the open middle third of every piece. After *n* steps there are 2ⁿ intervals with a total length of (2/3)ⁿ: there are more and more of them, yet their total length tends to zero.
 
-Los intervalos se duplican en cada paso: en la iteración 22 ya son más de cuatro millones. Ese cálculo vive en una función de Rust ([`lib.rs`](CantorLib/src/lib.rs)) que Python importa como cualquier módulo, gracias a [PyO3](https://pyo3.rs). Python se encarga de dibujar.
+## What Rust does here
 
-## Cuánto gana
+The number of intervals doubles at every step, so by iteration 22 there are more than four million. That computation lives in a Rust function ([`lib.rs`](CantorLib/src/lib.rs)) that Python imports like any other module, thanks to [PyO3](https://pyo3.rs). Python does the drawing.
 
-El mismo algoritmo en los dos lenguajes, mediana de varias repeticiones:
+## How much faster it is
 
-| Iteraciones | Intervalos | Python puro | Rust desde Python | Mejora |
+The same algorithm in both languages, median of several runs:
+
+| Iterations | Intervals | Pure Python | Rust from Python | Speedup |
 |---:|---:|---:|---:|---:|
-| 10 | 1 024 | 0.12 ms | 0.04 ms | 3.1× |
-| 14 | 16 384 | 2.7 ms | 1.2 ms | 2.3× |
-| 18 | 262 144 | 61 ms | 35 ms | 1.7× |
-| 22 | 4 194 304 | 1037 ms | 653 ms | 1.6× |
+| 10 | 1,024 | 0.12 ms | 0.04 ms | 3.1× |
+| 14 | 16,384 | 2.7 ms | 1.2 ms | 2.3× |
+| 18 | 262,144 | 61 ms | 35 ms | 1.7× |
+| 22 | 4,194,304 | 1037 ms | 653 ms | 1.6× |
 
-La mejora es modesta, y la razón es lo interesante: en la iteración 22, Rust solo tarda unos 100 ms en calcular. El resto se va en convertir cada intervalo en un objeto de Python. Por eso NumPy, que trabaja sobre un solo bloque de memoria, tarda 72 ms en el mismo caso. El siguiente paso es que Rust devuelva ese bloque directamente.
+The speedup is modest, and the reason is the interesting part: at iteration 22, Rust spends only about 100 ms computing. The rest goes into converting every interval into a Python object. That is why NumPy, which works on a single block of memory, takes 72 ms for the same case. The next step is to have Rust return that block directly.
 
-Medido con `medir.py` en un Ryzen 5 5600H, Python 3.13 y Rust 1.94.
+Measured with `medir.py` on a Ryzen 5 5600H, Python 3.13 and Rust 1.94.
 
-## Cómo correrlo
+## Running it
 
-En Linux, con Python 3.8 o más nuevo y [Rust](https://rustup.rs) 1.85 o más nuevo:
+On Linux, with Python 3.8 or newer and [Rust](https://rustup.rs) 1.85 or newer:
 
 ```bash
 git clone https://github.com/Jowl0/cantor-set.git
@@ -37,21 +39,21 @@ cd cantor-set
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 
-python cantor.py   # compila la parte de Rust, pide las iteraciones y abre la ventana
-python medir.py    # repite la tabla de tiempos
+python cantor.py   # builds the Rust part, asks for the number of iterations and opens the window
+python medir.py    # reproduces the timing table
 ```
 
-Para empezar, prueba con 10 iteraciones. La ventana permite acercarse a cualquier zona.
+Try 10 iterations to begin with. You can zoom into any region of the window. The program's prompts are in Spanish.
 
-## Archivos
+## Files
 
-| Archivo | Qué hace |
+| File | What it does |
 |---|---|
-| [`CantorLib/src/lib.rs`](CantorLib/src/lib.rs) | Cálculo de los intervalos (Rust) |
-| [`cantor.py`](cantor.py) | Ventana interactiva (matplotlib) |
-| [`medir.py`](medir.py) | Comparación de tiempos |
-| [`Conjunto_de_Cantor.pdf`](Conjunto_de_Cantor.pdf) | La teoría y el desarrollo, en LaTeX |
+| [`CantorLib/src/lib.rs`](CantorLib/src/lib.rs) | Computes the intervals (Rust) |
+| [`cantor.py`](cantor.py) | Interactive window (matplotlib) |
+| [`medir.py`](medir.py) | Timing comparison |
+| [`Conjunto_de_Cantor.pdf`](Conjunto_de_Cantor.pdf) | The theory and its development, written in LaTeX (in Spanish) |
 
-Trabajo de Análisis Matemático, ESFM (IPN), 2026. Joel Reyes García.
+Mathematical Analysis coursework, ESFM (IPN), 2026. Joel Reyes García.
 
-Licencia [MIT](LICENSE).
+[MIT](LICENSE) license.
