@@ -32,8 +32,8 @@ Medido con `medir.py` en un Ryzen 5 5600H, Python 3.13 y Rust 1.94.
 En Linux, con Python 3.8 o más nuevo y [Rust](https://rustup.rs) 1.85 o más nuevo:
 
 ```bash
-git clone https://github.com/Jowl0/Conjunto_De_Cantor.git
-cd Conjunto_De_Cantor
+git clone https://github.com/Jowl0/cantor-set.git
+cd cantor-set
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 
