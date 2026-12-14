@@ -1,6 +1,8 @@
-# Conjunto de Cantor
+# Cantor Set
 
 Calcula el Conjunto de Cantor en Rust y lo explora en Python, con zoom y las coordenadas de cada intervalo.
+
+*Computes the Cantor set in Rust and explores it in Python, with zoom, interval coordinates, and a measured comparison against pure Python.*
 
 ![Las primeras iteraciones del Conjunto de Cantor](imagenes/cantor.png)
 
