@@ -309,12 +309,29 @@ plt.show()
 
 \section*{Resultados y Rendimiento}
 
-Los resultados confirman que delegar el cálculo algorítmico a Rust fue una excelente decisión. El programa calcula $2,097,151$ elementos en apenas $0.633$ segundos. Estos cálculos los realicé pidiendo $20$ iteraciones al sistema, que es el número recomendado para ver la complejidad del fractal sin quedarme sin memoria RAM.
+El programa calcula $2,097,151$ elementos en apenas $0.633$ segundos. Estos cálculos los realicé pidiendo $20$ iteraciones al sistema, que es el número recomendado para ver la complejidad del fractal sin quedarme sin memoria RAM.
+
+Para saber cuánto aporta Rust, medí el mismo algoritmo en los dos lenguajes con \texttt{medir.py} (mediana de varias repeticiones, en un Ryzen 5 5600H):
+
+\begin{center}
+\begin{tabular}{rrrrr}
+    \hline
+    Iteraciones & Intervalos & Python puro & Rust desde Python & Mejora \\
+    \hline
+    10 & 1\,024 & 0.12 ms & 0.04 ms & $3.1\times$ \\
+    14 & 16\,384 & 2.7 ms & 1.2 ms & $2.3\times$ \\
+    18 & 262\,144 & 61 ms & 35 ms & $1.7\times$ \\
+    22 & 4\,194\,304 & 1037 ms & 653 ms & $1.6\times$ \\
+    \hline
+\end{tabular}
+\end{center}
+
+La mejora es modesta. En la iteración 22, Rust solo tarda unos 100 ms en calcular; el resto del tiempo se va en convertir cada intervalo en un objeto de Python. Por eso \texttt{NumPy}, que trabaja sobre un solo bloque de memoria, resuelve el mismo caso en 72 ms. El siguiente paso es que Rust devuelva ese bloque directamente.
 
 \begin{figure}[htpb]
     \centering
     \includegraphics[width=0.9\textwidth]{output.png}
-    \caption{Vista general del Conjunto de Cantor. En pocos milisegundos se despliegan más de dos millones de segmentos en pantalla.}
+    \caption{Vista general del Conjunto de Cantor. Con 20 iteraciones se calculan más de dos millones de segmentos.}
 \end{figure}
 
 Si miramos la gráfica sin acercarnos (Figura 2), parece que los segmentos simplemente se unen en líneas sólidas debido a los píxeles de la pantalla. Pero la precisión matemática está ahí. Al hacer zoom en la gráfica, el sistema vuelve a calcular qué partes estamos viendo y renderiza las coordenadas sin ningún tipo de retraso, probando que no se perdió ni un solo decimal en las profundidades del fractal (Figura 3).
@@ -333,7 +350,7 @@ Si miramos la gráfica sin acercarnos (Figura 2), parece que los segmentos simpl
 \begin{center}
     {\Large \textbf{Repositorio del Proyecto}} \\[0.4cm]
     El código fuente completo de esta implementación está disponible en GitHub: \\[0.3cm]
-    \url{https://github.com/Jowl0/Conjunto_De_Cantor} \\[0.8cm]
+    \url{https://github.com/Jowl0/cantor-set} \\[0.8cm]
     \includegraphics[width=0.25\textwidth]{qr.png}
 \end{center}
 \vspace*{\fill}
