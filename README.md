@@ -1,51 +1,55 @@
 # Conjunto de Cantor
 
-Un proyecto que combina Python y Rust para calcular y visualizar el Conjunto de Cantor de forma eficiente. 
-El núcleo del cálculo matemático está escrito en Rust usando `pyo3` para integrarse con Python como una biblioteca compartida (`CantorLib`), lo cual mejora el rendimiento cuando se realiza un número muy grande de iteraciones.
+Calcula el Conjunto de Cantor en Rust y lo explora en Python, con zoom y las coordenadas de cada intervalo.
 
-> **📖 Nota:** Hay un documento **PDF** (generado a partir de los archivos en la carpeta `Latex/`) que puedes leer para entender a profundidad la teoría matemática y los detalles técnicos del proyecto.
+![Las primeras iteraciones del Conjunto de Cantor](imagenes/cantor.png)
 
-## Requisitos Previos
+Se parte del intervalo [0, 1] y en cada paso se quita el tercio central de cada pieza. Tras *n* pasos quedan 2ⁿ intervalos que miden en total (2/3)ⁿ: cada vez son más, pero su longitud tiende a cero.
 
-- **Python 3.8+**
-- **Rust / Cargo**: Necesitas la cadena de herramientas de Rust para compilar la biblioteca. Puedes instalarlo usando `rustup` desde [rustup.rs](https://rustup.rs/).
+## Para qué sirve Rust aquí
 
-## Instalación
+Los intervalos se duplican en cada paso: en la iteración 22 ya son más de cuatro millones. Ese cálculo vive en una función de Rust ([`lib.rs`](CantorLib/src/lib.rs)) que Python importa como cualquier módulo, gracias a [PyO3](https://pyo3.rs). Python se encarga de dibujar.
 
-1. Es recomendable crear un entorno virtual de Python:
+## Cuánto gana
 
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # En Linux/Mac
-   # En Windows usa: venv\Scripts\activate
-   ```
+El mismo algoritmo en los dos lenguajes, mediana de varias repeticiones:
 
-2. Instala las dependencias de Python necesarias:
+| Iteraciones | Intervalos | Python puro | Rust desde Python | Mejora |
+|---:|---:|---:|---:|---:|
+| 10 | 1 024 | 0.12 ms | 0.04 ms | 3.1× |
+| 14 | 16 384 | 2.7 ms | 1.2 ms | 2.3× |
+| 18 | 262 144 | 61 ms | 35 ms | 1.7× |
+| 22 | 4 194 304 | 1037 ms | 653 ms | 1.6× |
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+La mejora es modesta, y la razón es lo interesante: en la iteración 22, Rust solo tarda unos 100 ms en calcular. El resto se va en convertir cada intervalo en un objeto de Python. Por eso NumPy, que trabaja sobre un solo bloque de memoria, tarda 72 ms en el mismo caso. El siguiente paso es que Rust devuelva ese bloque directamente.
 
-*(Nota: no necesitas compilar manualmente el código de Rust. El script de Python se encargará de ello la primera vez que lo ejecutes).*
+Medido con `medir.py` en un Ryzen 5 5600H, Python 3.13 y Rust 1.94.
 
-## Ejecución
+## Cómo correrlo
 
-Para iniciar el programa, simplemente ejecuta el archivo principal:
+En Linux, con Python 3.8 o más nuevo y [Rust](https://rustup.rs) 1.85 o más nuevo:
 
 ```bash
-python cantor.py
+git clone https://github.com/Jowl0/Conjunto_De_Cantor.git
+cd Conjunto_De_Cantor
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+
+python cantor.py   # compila la parte de Rust, pide las iteraciones y abre la ventana
+python medir.py    # repite la tabla de tiempos
 ```
 
-### ¿Qué ocurre al ejecutarlo?
+Para empezar, prueba con 10 iteraciones. La ventana permite acercarse a cualquier zona.
 
-1. En la **primera ejecución** o si el archivo `CantorLib.so` (o `.pyd`) no existe aún, el archivo `cantor.py` invocará a Cargo internamente (`cargo build --release`) para compilar la biblioteca de Rust a partir del código en la carpeta `CantorLib`.
-2. Te pedirá introducir por la terminal el **número de iteraciones** del conjunto de Cantor que deseas calcular. *(Se recomienda probar números pequeños primero, ya que el número de segmentos crece de forma exponencial)*.
-3. Se abrirá una ventana interactiva de `matplotlib` mostrando la representación visual de todos los segmentos generados. Puedes hacer zoom y desplazarte por ella dinámicamente.
+## Archivos
 
-## Estructura del código
+| Archivo | Qué hace |
+|---|---|
+| [`CantorLib/src/lib.rs`](CantorLib/src/lib.rs) | Cálculo de los intervalos (Rust) |
+| [`cantor.py`](cantor.py) | Ventana interactiva (matplotlib) |
+| [`medir.py`](medir.py) | Comparación de tiempos |
+| [`Conjunto_de_Cantor.pdf`](Conjunto_de_Cantor.pdf) | La teoría y el desarrollo, en LaTeX |
 
-- **`cantor.py`**: Interfaz visual y script de ejecución. Realiza la conexión y carga dinámica de la librería compilada en Rust, a la vez de encargarse de la vista ("View") utilizando `matplotlib` e incorporando interactividad.
-- **`CantorLib/`**: Proxecto de librería con Rust.
-  - **`Cargo.toml`**: Configuración y dependencias de Rust, que actualmente usa `pyo3` para crear la interfaz C-Python.
-  - **`src/lib.rs`**: Es el código base. Exporta la función de cálculo del conjunto (`conjunto_de_cantor`), diseñada para ejecutarse a un bajo nivel con altísimo rendimiento.
-- **`requirements.txt`**: Listado de paquetes de Python (`numpy`, `matplotlib`, `maturin`).
+Trabajo de Análisis Matemático, ESFM (IPN), 2026. Joel Reyes García.
+
+Licencia [MIT](LICENSE).
